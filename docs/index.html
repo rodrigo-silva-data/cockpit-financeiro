@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cockpit Financeiro · Demo com dados fictícios</title>
+<meta name="description" content="Demo do Cockpit Financeiro: controle de fechamento mensal de despesas de 3 regionais, com dados fictícios.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+:root{--bg:#0b1220;--panel:#111a2e;--panel2:#16223b;--line:#22304d;--txt:#e6edf7;--mut:#8a9bb8;--blue:#38bdf8;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--violet:#a78bfa;--pink:#f472b6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+.demo{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;text-align:center;padding:7px 12px;font-size:12.5px}
+.demo a{color:#fff;font-weight:600}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#38bdf8,#6366f1);display:grid;place-items:center;font-weight:800;color:#0b1220}
+.brand small{display:block;color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.brand b{font-size:16px}
+.user{color:var(--mut);font-size:12px;text-align:right}
+.user b{color:var(--txt);display:block}
+nav{display:flex;gap:4px;padding:10px 24px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:0;color:var(--mut);padding:10px 14px;font:inherit;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav button.on{color:var(--txt);border-color:var(--blue)}
+nav .pill{background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:6px}
+main{padding:20px 24px;max-width:1400px;margin:0 auto}
+.alert{border:1px solid;border-radius:10px;padding:11px 14px;margin-bottom:10px;font-size:13px}
+.alert.r{border-color:#7f1d1d;background:#2a1217;color:#fecaca}
+.alert.a{border-color:#78350f;background:#2a1d0c;color:#fde68a}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:16px 0}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+select,input{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font:inherit;min-width:130px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:14px}
+.kpi span{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.kpi b{display:block;font-size:21px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--mut);font-size:12px}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:12px}
+.bars .row{display:grid;grid-template-columns:150px 1fr 110px;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.bars .track{height:9px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.bars .fill{height:100%;background:linear-gradient(90deg,#8b5cf6,#38bdf8);border-radius:6px}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+.pay{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:6px 0 10px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mut);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.n{text-align:right}
+.tag{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+.tag.pago{background:#052e1a;color:#4ade80}.tag.aberto{background:#2a1d0c;color:#fbbf24}.tag.vencido{background:#2a1217;color:#f87171}
+.check li{list-style:none;display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.check input{min-width:0;width:16px;height:16px;accent-color:var(--green)}
+.check em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mut)}
+.prog{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;margin:4px 0 12px}
+.prog div{height:100%;background:var(--green);transition:width .3s}
+.hide{display:none}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:24px}
+footer a{color:var(--blue)}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.bars .row{grid-template-columns:110px 1fr 90px}}
+</style>
+</head>
+<body>
+<div class="demo">⚠️ Demo pública com <b>dados 100% fictícios</b>, gerados no navegador. A versão real roda em Google Apps Script para 3 regionais. · <a href="https://github.com/rodrigo-silva-ops/cockpit-financeiro">Ver o case no GitHub</a></div>
+<header>
+  <div class="brand"><div class="logo">CF</div><div><small>Cockpit Financeiro</small><b>Controle de Fechamento Mensal</b></div></div>
+  <div class="user"><b>Coordenação</b>perfil: aprovador</div>
+</header>
+<nav id="tabs">
+  <button data-t="dash" class="on">Dashboard</button>
+  <button data-t="exec">Visão executiva</button>
+  <button data-t="fech">Fechamento <span class="pill" id="pillPend">0</span></button>
+  <button data-t="lanc">Lançamentos</button>
+</nav>
+<main>
+  <div id="alerts"></div>
+  <div class="filters">
+    <label>Regional<select id="fReg"><option value="ALL">Todas</option><option>SP</option><option>MG</option><option>CO</option></select></label>
+    <label>Mês inicial<select id="fIni"></select></label>
+    <label>Mês final<select id="fFim"></select></label>
+    <label>Categoria<select id="fCat"><option value="ALL">Todas</option></select></label>
+    <label>Buscar NF ou fornecedor<input id="fBusca" placeholder="Ex.: 10234 ou Polar"></label>
+  </div>
+
+  <section id="dash">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div class="card"><h3>Evolução mensal</h3><canvas id="chMes" height="130"></canvas></div>
+      <div class="card"><h3>Gastos por categoria</h3><div class="bars" id="cats"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Situação de pagamento</h3><div class="pay" id="pay"></div><div class="legend" id="payLeg"></div></div>
+  </section>
+
+  <section id="exec" class="hide">
+    <div class="grid">
+      <div class="card"><h3>Gasto por regional · mês a mês</h3><canvas id="chReg" height="140"></canvas></div>
+      <div class="card"><h3>Top 5 fornecedores</h3><table><thead><tr><th>Fornecedor</th><th style="text-align:right">Total</th><th style="text-align:right">%</th></tr></thead><tbody id="topF"></tbody></table></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Fixo x variável</h3><canvas id="chNat" height="150"></canvas></div>
+      <div class="card"><h3>Comparativo com o mês anterior</h3><table><thead><tr><th>Regional</th><th style="text-align:right">Mês anterior</th><th style="text-align:right">Mês atual</th><th style="text-align:right">Var.</th></tr></thead><tbody id="mom"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="fech" class="hide">
+    <div class="grid">
+      <div class="card"><h3>Checklist de fechamento do mês</h3><div class="prog"><div id="progBar"></div></div><ul class="check" id="check"></ul></div>
+      <div class="card"><h3>Contas vencidas sem baixa</h3><table><thead><tr><th>NF</th><th>Fornecedor</th><th>Reg.</th><th style="text-align:right">Valor</th></tr></thead><tbody id="venc"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="lanc" class="hide">
+    <div class="card"><h3>Últimos lançamentos</h3><table><thead><tr><th>Data</th><th>NF</th><th>Reg.</th><th>Fornecedor</th><th>Categoria</th><th style="text-align:right">Valor</th><th>Status</th></tr></thead><tbody id="tab"></tbody></table></div>
+  </section>
+</main>
+<footer>Projeto de <a href="https://github.com/rodrigo-silva-ops">Rodrigo Silva</a> · Dados fictícios · <a href="https://github.com/rodrigo-silva-ops/analise-custos-operacionais">pipeline de dados relacionado (Python + SQL)</a></footer>
+
+<script>
+// ---------- dados fictícios com semente fixa ----------
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(2026);
+const CAT={"Terceirizados - Manutenção":[.14,2800,"Variável"],"Terceirizados - Instalação":[.06,6500,"Variável"],"Combustível":[.18,650,"Variável"],"Material / Insumos":[.16,900,"Variável"],"Aluguel":[.05,4200,"Fixo"],"Energia elétrica":[.05,1100,"Fixo"],"Água":[.04,260,"Fixo"],"Internet / Telefonia":[.05,320,"Fixo"],"Limpeza / Conservação":[.08,1500,"Fixo"],"Impostos / Taxas":[.09,480,"Variável"],"Multas":[.03,390,"Variável"],"Outros":[.07,350,"Variável"]};
+const FORN={"Terceirizados - Manutenção":["Polar Serviços Técnicos","Frio Norte Manutenção","TecClima Assistência"],"Terceirizados - Instalação":["Instala+ Climatização","Grupo Ártico Instalações"],"Combustível":["Auto Posto Avenida","Rede Abastece Bem"],"Material / Insumos":["Casa do Refrigerista","Distribuidora Gelo Peças"],"Aluguel":["Imobiliária Central"],"Energia elétrica":["Companhia de Energia"],"Água":["Saneamento Municipal"],"Internet / Telefonia":["Conecta Telecom"],"Limpeza / Conservação":["Limpa Tudo Serviços"],"Impostos / Taxas":["Prefeitura Municipal"],"Multas":["Detran"],"Outros":["Papelaria Escritório","Diversos"]};
+const REG={SP:1,MG:.55,CO:.75}, MESES=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+const HOJE=new Date(2026,10,30); // data de corte da demo: 30/11/2026
+const cats=Object.keys(CAT), pesos=cats.map(c=>CAT[c][0]);
+function pick(arr,w){let x=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<arr.length;i++){x-=w[i];if(x<=0)return arr[i]}return arr.at(-1)}
+const D=[];let nf=10000;
+for(let m=0;m<11;m++)for(const [reg,esc] of Object.entries(REG)){
+  const n=Math.round(70*esc*(.9+R()*.2));
+  for(let i=0;i<n;i++){const c=pick(cats,pesos),[,med,nat]=CAT[c];
+    const saz=c.startsWith("Terceirizados")?1+.25*Math.sin(m/12*2*Math.PI):1;
+    let v=Math.max(30,med*saz*(.55+R()*.9)); if(R()<.01)v*=4+R()*3;
+    const data=new Date(2026,m,1+Math.floor(R()*27)), venc=new Date(data.getTime()+(5+Math.floor(R()*30))*864e5);
+    const pago=R()<(m<9?.985:m<10?.9:.72);
+    D.push({nf:++nf,reg,mes:m,data,venc,forn:pick(FORN[c],FORN[c].map(()=>1)),cat:c,nat,valor:+v.toFixed(2),
+      status:pago?"pago":(venc<HOJE?"vencido":"aberto")});
+  }}
+// ---------- helpers ----------
+const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const $=id=>document.getElementById(id);
+const sum=a=>a.reduce((s,d)=>s+d.valor,0);
+const by=(a,k)=>a.reduce((o,d)=>(o[d[k]]=(o[d[k]]||0)+d.valor,o),{});
+MESES.slice(0,11).forEach((m,i)=>{$("fIni").add(new Option(m+"/2026",i));$("fFim").add(new Option(m+"/2026",i))});
+$("fFim").value=10; cats.forEach(c=>$("fCat").add(new Option(c)));
+function filtrados(){const r=$("fReg").value,c=$("fCat").value,i=+$("fIni").value,f=+$("fFim").value,q=$("fBusca").value.trim().toLowerCase();
+  return D.filter(d=>(r==="ALL"||d.reg===r)&&(c==="ALL"||d.cat===c)&&d.mes>=i&&d.mes<=f&&(!q||String(d.nf).includes(q)||d.forn.toLowerCase().includes(q)))}
+let ch={};function chart(id,cfg){ch[id]?.destroy();ch[id]=new Chart($(id),cfg)}
+Chart.defaults.color="#8a9bb8";Chart.defaults.borderColor="#22304d";Chart.defaults.font.family="Inter,system-ui,sans-serif";
+// ---------- render ----------
+function render(){
+  const F=filtrados(), tot=sum(F), meses=new Set(F.map(d=>d.mes)).size||1, maior=F.reduce((a,d)=>d.valor>(a?.valor||0)?d:a,null);
+  const venc=F.filter(d=>d.status==="vencido"), grandes=F.filter(d=>d.valor>5000&&d.mes===+$("fFim").value);
+  $("alerts").innerHTML=(venc.length?`<div class="alert r">🔴 <b>Contas vencidas sem confirmação de pagamento:</b> ${venc.length} conta(s) · ${brl(sum(venc))}</div>`:"")+
+    (grandes.length?`<div class="alert a">🟡 <b>Aprovação gerencial necessária:</b> ${grandes.length} lançamento(s) acima de R$ 5.000 no mês</div>`:"");
+  $("pillPend").textContent=venc.length;
+  const k=[["Total gasto",brl(tot),"no período","#38bdf8"],["Qtd. notas fiscais",F.length,"lançamentos","#a78bfa"],["Média mensal",brl(tot/meses),`em ${meses} mês(es)`,"#22c55e"],
+    ["Maior lançamento",maior?brl(maior.valor):"-",maior?maior.forn:"","#f472b6"],["Impostos e taxas",brl(sum(F.filter(d=>d.cat==="Impostos / Taxas"))),"período","#f59e0b"],
+    ["Terceirizados",brl(sum(F.filter(d=>d.cat.startsWith("Terceirizados")))),"manutenção + instalação","#fb923c"],["Custo fixo",brl(sum(F.filter(d=>d.nat==="Fixo"))),"despesas fixas","#94a3b8"]];
+  $("kpis").innerHTML=k.map(([t,v,s,c])=>`<div class="kpi" style="--c:${c}"><span>${t}</span><b>${v}</b><small>${s}</small></div>`).join("");
+  const pm=Array(11).fill(0);F.forEach(d=>pm[d.mes]+=d.valor);
+  chart("chMes",{type:"bar",data:{labels:MESES.slice(0,11),datasets:[{data:pm,backgroundColor:"#38bdf8",borderRadius:5}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>brl(c.raw)}}},scales:{y:{ticks:{callback:v=>"R$ "+(v/1000)+"k"}}}}});
+  const bc=Object.entries(by(F,"cat")).sort((a,b)=>b[1]-a[1]),mx=bc[0]?.[1]||1;
+  $("cats").innerHTML=bc.map(([c,v])=>`<div class="row"><span>${c}</span><div class="track"><div class="fill" style="width:${v/mx*100}%"></div></div><span class="v">${brl(v)}</span></div>`).join("");
+  const st={pago:["#22c55e","Pago"],aberto:["#f59e0b","A vencer"],vencido:["#ef4444","Vencido"]};
+  $("pay").innerHTML=Object.keys(st).map(s=>`<div style="width:${tot?sum(F.filter(d=>d.status===s))/tot*100:0}%;background:${st[s][0]}"></div>`).join("");
+  $("payLeg").innerHTML=Object.keys(st).map(s=>{const a=F.filter(d=>d.status===s);return`<span><i style="background:${st[s][0]}"></i>${st[s][1]} ${brl(sum(a))} (${a.length})</span>`}).join("");
+  // executiva
+  const cor={SP:"#38bdf8",MG:"#22c55e",CO:"#f59e0b"};
+  chart("chReg",{type:"line",data:{labels:MESES.slice(0,11),datasets:Object.keys(REG).map(r=>{const a=Array(11).fill(0);F.filter(d=>d.reg===r).forEach(d=>a[d.mes]+=d.valor);return{label:r,data:a,borderColor:cor[r],backgroundColor:cor[r],tension:.3}})},options:{plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+": "+brl(c.raw)}}},scales:{y:{ticks:{callback:v=>"R$ "+(v/1000)+"k"}}}}});
+  $("topF").innerHTML=Object.entries(by(F,"forn")).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([f,v])=>`<tr><td>${f}</td><td class="n">${brl(v)}</td><td class="n">${(v/tot*100).toFixed(1)}%</td></tr>`).join("");
+  const bn=by(F,"nat");chart("chNat",{type:"doughnut",data:{labels:Object.keys(bn),datasets:[{data:Object.values(bn),backgroundColor:["#38bdf8","#64748b"],borderWidth:0}]},options:{aspectRatio:2,cutout:"62%",plugins:{tooltip:{callbacks:{label:c=>c.label+": "+brl(c.raw)}}}}});
+  const fim=+$("fFim").value;$("mom").innerHTML=Object.keys(REG).map(r=>{const a=sum(F.filter(d=>d.reg===r&&d.mes===fim-1)),b=sum(F.filter(d=>d.reg===r&&d.mes===fim)),v=a?(b/a-1)*100:0;
+    return`<tr><td>${r}</td><td class="n">${brl(a)}</td><td class="n">${brl(b)}</td><td class="n" style="color:${v>0?"#f87171":"#4ade80"}">${v>0?"+":""}${v.toFixed(1)}%</td></tr>`}).join("");
+  // fechamento
+  $("venc").innerHTML=venc.sort((a,b)=>b.valor-a.valor).slice(0,10).map(d=>`<tr><td>${d.nf}</td><td>${d.forn}</td><td>${d.reg}</td><td class="n">${brl(d.valor)}</td></tr>`).join("")||`<tr><td colspan="4">Nenhuma pendência 🎉</td></tr>`;
+  // lançamentos
+  $("tab").innerHTML=[...F].sort((a,b)=>b.data-a.data).slice(0,25).map(d=>`<tr><td>${d.data.toLocaleDateString("pt-BR")}</td><td>${d.nf}</td><td>${d.reg}</td><td>${d.forn}</td><td>${d.cat}</td><td class="n">${brl(d.valor)}</td><td><span class="tag ${d.status}">${{pago:"Pago",aberto:"A vencer",vencido:"Vencido"}[d.status]}</span></td></tr>`).join("");
+}
+const ITENS=["Todos os lançamentos do mês foram registrados","Custos fixos conferidos","Contratos de terceirizados conferidos","Vencimentos revisados","Pagamentos confirmados","Despesas vencidas justificadas","Maiores gastos do mês analisados","Variações contra o mês anterior justificadas","Comprovantes anexados","Fechamento enviado para revisão do gestor"];
+const ok=new Set([0,1,3]);
+function renderCheck(){$("check").innerHTML=ITENS.map((t,i)=>`<li><input type="checkbox" data-i="${i}" ${ok.has(i)?"checked":""}><span>${i+1}. ${t}</span><em>${ok.has(i)?"concluído":"pendente"}</em></li>`).join("");$("progBar").style.width=ok.size/ITENS.length*100+"%"}
+$("check").addEventListener("change",e=>{const i=+e.target.dataset.i;e.target.checked?ok.add(i):ok.delete(i);renderCheck()});
+document.querySelectorAll(".filters select,.filters input").forEach(el=>el.addEventListener("input",render));
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  ["dash","exec","fech","lanc"].forEach(s=>$(s).classList.toggle("hide",s!==b.dataset.t));render()});
+render();renderCheck();
+</script>
+</body>
+</html>
