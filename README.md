@@ -4,10 +4,10 @@
 
 ![Apps Script](https://img.shields.io/badge/Google%20Apps%20Script-4285F4?logo=google&logoColor=white) ![Google Sheets](https://img.shields.io/badge/Google%20Sheets-34A853?logo=googlesheets&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black) ![Chart.js](https://img.shields.io/badge/Chart.js-FF6384?logo=chartdotjs&logoColor=white)
 
-### 🖥️ [Abrir a demo ao vivo](https://rodrigo-silva-ops.github.io/cockpit-financeiro/) (dados fictícios)
+### 🖥️ [Abrir a demo ao vivo](https://rodrigo-silva-data.github.io/cockpit-financeiro/) (dados fictícios)
 Na demo dá para filtrar por regional, mês e categoria e navegar pelas abas Dashboard, Visão executiva, Fechamento (checklist e contas vencidas) e Lançamentos.
 
-A lógica de dados por trás (ETL, modelo estrela, KPIs em SQL) está aberta no repositório [analise-custos-operacionais](https://github.com/rodrigo-silva-ops/analise-custos-operacionais).
+A lógica de dados por trás (ETL, modelo estrela, KPIs em SQL) está aberta no repositório [analise-custos-operacionais](https://github.com/rodrigo-silva-data/analise-custos-operacionais).
 
 > A ferramenta real é de uso interno: código e dados da empresa não são publicados. A demo usa a mesma estrutura de telas com dados gerados no navegador.
 
